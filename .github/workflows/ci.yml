@@ -5,6 +5,9 @@ on:
     branches: [main, master, develop]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,9 +20,25 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # Unit test + integration test (Testcontainers dùng Docker có sẵn trên runner)
-      - name: Build and test
+      # Unit test + integration test (Testcontainers dùng Docker có sẵn trên runner) + kiểm tra độ phủ JaCoCo (>= 70%)
+      - name: Build, test and check coverage
         run: chmod +x mvnw && ./mvnw -B verify
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
 
       - name: Build Docker image
         run: docker build -f docker/Dockerfile -t donation-platform:ci .
+
+      # Quét lỗ hổng của image; fail khi có lỗ hổng mức CRITICAL đã có bản vá
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: donation-platform:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

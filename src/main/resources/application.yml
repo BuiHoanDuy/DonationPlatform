@@ -10,6 +10,13 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:${POSTGRES_HOST_PORT:5432}/${POSTGRES_DB:donation_db}}
     username: ${DB_USERNAME:${POSTGRES_USER:donation}}
     password: ${DB_PASSWORD:${POSTGRES_PASSWORD:}}   # không có mặc định: bắt buộc cấu hình, không commit mật khẩu
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=5m
+  jackson:
+    deserialization:
+      accept-float-as-int: false      # 10000.5 không được tự làm tròn thành 10000 (tiền chỉ nhận số nguyên VND)
   jpa:
     open-in-view: false
     hibernate:
@@ -23,6 +30,33 @@ spring:
     locations: classpath:db/migration
   lifecycle:
     timeout-per-shutdown-phase: 20s
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}             # bắt buộc, tối thiểu 32 ký tự; không có thì ứng dụng không khởi động
+    access-token-ttl: 15m              # BR-ID-4
+    refresh-token-ttl: 7d
+  rate-limit:
+    login-per-minute: 20               # theo IP, áp cho đăng nhập/đăng ký/quên mật khẩu
+  metrics:
+    token: ${METRICS_TOKEN:}           # token cho Prometheus thu thập /actuator/prometheus (hoặc dùng tài khoản Admin)
+  scheduling:
+    enabled: true                       # tắt ở test để job không chạy nền
+  mail-from: ${MAIL_FROM:no-reply@donation.local}
+  payment:
+    mock-enabled: false                 # BẬT chỉ ở dev/test: cổng giả lập cho phép tự "thanh toán" để thử luồng
+    mock-secret: ${PAYMENT_MOCK_SECRET:}  # để trống thì sinh ngẫu nhiên mỗi lần chạy
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  web-base-url: ${WEB_BASE_URL:http://localhost:3000}   # địa chỉ trang web (Next.js), dùng dựng link trong email
+  storage:
+    local-dir: ${STORAGE_DIR:./uploads}     # dev: thư mục local; prod chuyển sang MinIO/S3 bằng FileStorage khác
+  admin:
+    email: ${ADMIN_EMAIL:}             # tạo tài khoản Admin lần đầu khởi động nếu cả hai biến cùng được đặt
+    password: ${ADMIN_PASSWORD:}
 
 server:
   port: 8080
@@ -32,10 +66,13 @@ server:
     include-message: never
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:

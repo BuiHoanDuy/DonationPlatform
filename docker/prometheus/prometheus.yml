@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: donation-platform
+    metrics_path: /actuator/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics_token      # tạo từ METRICS_TOKEN khi triển khai (không ghi token vào file này)
+    static_configs:
+      - targets: ["app:8080"]
+
+# Cảnh báo gợi ý (đặt vào rule file khi dùng Alertmanager):
+#   - up{job="donation-platform"} == 0                           -> ứng dụng ngừng hoạt động
+#   - outbox_pending > 100 trong 10 phút                         -> gửi email bị kẹt
+#   - increase(donation_success_total[1h]) == 0 vào giờ cao điểm -> kiểm tra cổng thanh toán

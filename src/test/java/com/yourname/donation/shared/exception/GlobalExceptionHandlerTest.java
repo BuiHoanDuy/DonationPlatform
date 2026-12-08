@@ -77,6 +77,13 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void optimisticLockFailure_returns409AskingToRetry_notAnInternalError() throws Exception {
+        mvc.perform(get("/test/conflict"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONCURRENT_MODIFICATION"));
+    }
+
+    @Test
     void incomingRequestId_isEchoedInBodyAndHeader() throws Exception {
         mvc.perform(get("/test/business").header("X-Request-Id", "abc-123"))
                 .andExpect(jsonPath("$.requestId").value("abc-123"))
@@ -113,6 +120,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/denied")
         String denied() {
             throw new AccessDeniedException("no");
+        }
+
+        @GetMapping("/test/conflict")
+        String conflict() {
+            throw new org.springframework.orm.ObjectOptimisticLockingFailureException(Object.class, 1L);
         }
     }
 }

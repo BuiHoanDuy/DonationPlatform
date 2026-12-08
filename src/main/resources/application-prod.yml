@@ -3,3 +3,11 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+logging:
+  structured:
+    format:
+      console: ecs                 # log JSON có cấu trúc (kèm requestId từ MDC) để đưa vào Loki/ELK
+
+server:
+  forward-headers-strategy: framework   # đứng sau Nginx: lấy IP thật của client từ X-Forwarded-For (giới hạn tần suất, audit log)

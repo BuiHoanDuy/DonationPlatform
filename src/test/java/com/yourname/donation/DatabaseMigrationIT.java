@@ -31,10 +31,10 @@ class DatabaseMigrationIT {
     }
 
     @Test
-    void flyway_allSevenMigrationsAppliedOnEmptyDatabase() {
+    void flyway_allMigrationsAppliedOnEmptyDatabase() {
         Integer applied = jdbc.queryForObject(
                 "SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class);
-        assertThat(applied).isEqualTo(7);
+        assertThat(applied).isEqualTo(8);
     }
 
     @Test
@@ -48,7 +48,10 @@ class DatabaseMigrationIT {
     @Test
     void referenceData_isSeeded() {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM roles", Integer.class)).isEqualTo(3);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM categories", Integer.class)).isEqualTo(8);
+        // Đếm theo slug seed (các test khác dùng chung DB và có thể thêm danh mục riêng)
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM categories WHERE slug IN ('giao-duc','y-te','tre-em','nguoi-cao-tuoi',
+                    'thien-tai','moi-truong','dong-vat','cong-dong')""", Integer.class)).isEqualTo(8);
     }
 
     @Test

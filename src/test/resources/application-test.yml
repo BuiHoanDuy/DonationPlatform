@@ -1,0 +1,23 @@
+logging:
+  level:
+    root: WARN
+    com.yourname.donation: INFO
+
+app:
+  web-base-url: https://web.test
+  rate-limit:
+    login-per-minute: 100000
+  metrics:
+    token: test-metrics-token
+  scheduling:
+    enabled: false
+  payment:
+    mock-enabled: true
+    mock-secret: test-payment-secret-0123456789abcdef
+  jwt:
+    secret: integration-test-secret-integration-test-secret-0123456789
+  admin:
+    email: admin@test.local
+    password: AdminPass123
+  storage:
+    local-dir: ${java.io.tmpdir}/donation-test-uploads

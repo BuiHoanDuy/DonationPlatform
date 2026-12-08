@@ -1,3 +1,7 @@
 logging:
   level:
     com.yourname.donation: DEBUG
+
+app:
+  payment:
+    mock-enabled: true
