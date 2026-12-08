@@ -24,7 +24,7 @@
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <springdoc.version>2.8.9</springdoc.version>
         <jjwt.version>0.12.6</jjwt.version>
-        <shedlock.version>5.16.0</shedlock.version>
+        <shedlock.version>7.12.0</shedlock.version>
     </properties>
 
     <dependencies>
