@@ -36,7 +36,7 @@ jobs:
 
       # Quét lỗ hổng của image; fail khi có lỗ hổng mức CRITICAL đã có bản vá
       - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: donation-platform:ci
           severity: CRITICAL
